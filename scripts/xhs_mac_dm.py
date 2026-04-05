@@ -95,11 +95,18 @@ def get_screen_diff_ratio(img1, img2):
     Returns a float between 0.0 and 1.0
     """
     diff = ImageChops.difference(img1, img2)
-    diff_data = diff.convert("L").getdata()
+    diff_img = diff.convert("L")
+    
+    # Avoid Pillow 14 deprecation warning
+    try:
+        diff_data = diff_img.get_flattened_data()
+    except AttributeError:
+        diff_data = diff_img.getdata()
+        
     changed_pixels = sum(1 for p in diff_data if p > 30)
     return changed_pixels / len(diff_data)
 
-def vertical_sweep_click(coord, text=None, delay=2.0, max_attempts=10, step_y=40):
+def vertical_sweep_click(coord, chat_input_coord=None, text=None, delay=2.0, max_attempts=10, step_y=40):
     """
     Smart click feature: Bi-directional vertical sweep to find floating responsive buttons.
     Clicks sequentially around the anchor coord. Evaluates success by comparing screen diff.
@@ -128,8 +135,12 @@ def vertical_sweep_click(coord, text=None, delay=2.0, max_attempts=10, step_y=40
         
         if diff_ratio > 0.05:
             print("✅ 探测成功！检测到巨大界面变更，极大概率已跨入私信内！")
-            if text:
-                print(" -> 键入消息内容...")
+            if text and chat_input_coord:
+                print(" -> 正在点击输入框激活光标...")
+                pyautogui.moveTo(chat_input_coord["x"], chat_input_coord["y"], duration=0.2)
+                pyautogui.click()
+                time.sleep(0.5)
+                print(" -> 键入消息内容并发送...")
                 pyperclip.copy(text)
                 pyautogui.hotkey('command', 'v')
                 time.sleep(0.5)
@@ -167,7 +178,14 @@ def run_dm(target_account, message):
 
     # 5 & 6. 浮动扫描点击“发私信”按钮，并在成功命中后自动发送文本
     print("启动动态视觉雷达扫描【发私信】按钮...")
-    success = vertical_sweep_click(coords["dm_button"], text=message, delay=2.0, max_attempts=12, step_y=35)
+    success = vertical_sweep_click(
+        coords["dm_button"], 
+        chat_input_coord=coords["chat_input"],
+        text=message, 
+        delay=2.0, 
+        max_attempts=12, 
+        step_y=35
+    )
     
     if success:
         print(f"🎉 成功向 {target_account} 发送了自动化私信！")
