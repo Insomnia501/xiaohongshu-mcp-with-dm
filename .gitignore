@@ -1,0 +1,16 @@
+venv/
+__pycache__/
+*.pyc
+
+# Local Config and Credentials
+cookies.json
+mac_coords.json
+
+# Precompiled Binaries
+xiaohongshu-login-darwin-arm64
+xiaohongshu-mcp-darwin-arm64
+*.exe
+*.dll
+
+# OS files
+.DS_Store
