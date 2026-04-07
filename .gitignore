@@ -14,3 +14,8 @@ xiaohongshu-mcp-darwin-arm64
 
 # OS files
 .DS_Store
+
+# Temporary outputs and data
+qrcode.json
+search_results.json
+images/
