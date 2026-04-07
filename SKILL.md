@@ -96,12 +96,19 @@ This skill includes a Python client (`scripts/xhs_client.py`) to interact with t
     python scripts/xhs_client.py dm "499118627" "你好！"
     ```
 
-5.  **Batch Sending Example**: An example script `example_batch_dm.py` is included to demonstrate how to combine MCP searches with Mac GUI Automation. It searches for a keyword, extracts the top influencers, and automatically sends DMs to them sequentially.
+5.  **Generate Image (SeeDream API)**: Create high quality images natively using the Volcengine SeeDream 5.0 API. This tool acts as a bridge so OpenClaw can dynamically generate and download media to the correct local `images/` folder before publishing notes.
+    ```shell
+    python scripts/generate_image.py --prompt "一只可爱的布偶猫在花园里喝下午茶，油画风格"
+    ```
+    *(Optional parameters: `--model` (defaults to latest doubao-seedream), `--size` (defaults to 1024x1024), `--output_dir`)*
+    *The output of this script will print the absolute path of the downloaded image which you can pass directly to the `publish` tool!*
+
+6.  **Batch Sending Example**: An example script `example_batch_dm.py` is included to demonstrate how to combine MCP searches with Mac GUI Automation. It searches for a keyword, extracts the top influencers, and automatically sends DMs to them sequentially.
     ```shell
     venv/bin/python example_batch_dm.py
     ```
 
 ## Project Maintenance
-- The actual GUI macros can be found in `scripts/xhs_mac_dm.py`. It uses `AppleScript` (via `AXFullScreen`) to perfectly snap the app to primary desktop fullscreen before sending clicks.
+- The actual GUI macros can be found in `scripts/xhs_mac_dm.py`. It uses `AppleScript` (via `AXFullScreen`) to perfectly snap the app to primary desktop fullscreen before sending clicks. It also uses `Pillow` to visually detect screen pixel transitions natively.
 - The `mac_coords.json` file is ignored or local to the machine, meaning each user who forks or downloads this tool must calibrate it themselves with the `record` command.
 
